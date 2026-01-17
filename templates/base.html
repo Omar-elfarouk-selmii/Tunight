@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tunis By Night - Smart Nightlife Planner{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .tunisian-pattern {
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(212, 175, 55, 0.03) 10px, rgba(212, 175, 55, 0.03) 20px),
+                repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(41, 128, 185, 0.03) 10px, rgba(41, 128, 185, 0.03) 20px);
+        }
+        
+        .gradient-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #F4E5C2 100%);
+        }
+        
+        .gradient-blue {
+            background: linear-gradient(135deg, #2980b9 0%, #6dd5ed 100%);
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .text-gold {
+            color: #D4AF37;
+        }
+        
+        .bg-gold {
+            background-color: #D4AF37;
+        }
+        
+        .border-gold {
+            border-color: #D4AF37;
+        }
+        
+        .text-terracotta {
+            color: #E07A5F;
+        }
+        
+        .bg-terracotta {
+            background-color: #E07A5F;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50 tunisian-pattern min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="{{ url_for('index') }}" class="flex items-center space-x-2">
+                    <i class="fas fa-moon text-gold text-3xl"></i>
+                    <span class="text-2xl font-bold text-gray-800">Tunis By Night</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-home mr-1"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('plan_my_night') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-magic mr-1"></i> Plan My Night
+                        </a>
+                        <a href="{{ url_for('events') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-calendar-alt mr-1"></i> Events
+                        </a>
+                        <a href="{{ url_for('places') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-map-marked-alt mr-1"></i> Places
+                        </a>
+                        
+                        {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-chart-line mr-1"></i> Admin
+                        </a>
+                        {% endif %}
+                        
+                        <div class="relative group">
+                            <button class="flex items-center space-x-2 text-gray-700 hover:text-gold transition">
+                                <i class="fas fa-user-circle text-2xl"></i>
+                                <span>{{ current_user.username }}</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block">
+                                <a href="{{ url_for('my_plans') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-bookmark mr-2"></i> My Plans
+                                </a>
+                                <a href="{{ url_for('my_favorites') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-heart mr-2"></i> Favorites
+                                </a>
+                                <a href="{{ url_for('my_history') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-history mr-2"></i> History
+                                </a>
+                                <a href="{{ url_for('preferences') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-cog mr-2"></i> Preferences
+                                </a>
+                                <hr class="my-2">
+                                <a href="{{ url_for('logout') }}" class="block px-4 py-2 text-red-600 hover:bg-gray-100">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('events') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-calendar-alt mr-1"></i> Events
+                        </a>
+                        <a href="{{ url_for('places') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-map-marked-alt mr-1"></i> Places
+                        </a>
+                        <a href="{{ url_for('login') }}" class="text-gray-700 hover:text-gold transition">
+                            <i class="fas fa-sign-in-alt mr-1"></i> Login
+                        </a>
+                        <a href="{{ url_for('register') }}" class="bg-gold text-white px-6 py-2 rounded-full hover:bg-yellow-600 transition">
+                            Get Started
+                        </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-700">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="block py-2 text-gray-700 hover:text-gold">Dashboard</a>
+                    <a href="{{ url_for('plan_my_night') }}" class="block py-2 text-gray-700 hover:text-gold">Plan My Night</a>
+                    <a href="{{ url_for('events') }}" class="block py-2 text-gray-700 hover:text-gold">Events</a>
+                    <a href="{{ url_for('places') }}" class="block py-2 text-gray-700 hover:text-gold">Places</a>
+                    <a href="{{ url_for('logout') }}" class="block py-2 text-red-600">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="block py-2 text-gray-700 hover:text-gold">Login</a>
+                    <a href="{{ url_for('register') }}" class="block py-2 text-gray-700 hover:text-gold">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mx-auto px-4 mt-4">
+                {% for category, message in messages %}
+                    <div class="bg-{{ 'green' if category == 'success' else 'red' if category == 'danger' else 'blue' }}-100 border border-{{ 'green' if category == 'success' else 'red' if category == 'danger' else 'blue' }}-400 text-{{ 'green' if category == 'success' else 'red' if category == 'danger' else 'blue' }}-700 px-4 py-3 rounded relative mb-4" role="alert">
+                        <span class="block sm:inline">{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-20">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-gold">Tunis By Night</h3>
+                    <p class="text-gray-400">Your smart companion for discovering the best of Tunisian nightlife and culture.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="{{ url_for('places') }}" class="hover:text-gold transition">Places</a></li>
+                        <li><a href="{{ url_for('events') }}" class="hover:text-gold transition">Events</a></li>
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('plan_my_night') }}" class="hover:text-gold transition">Plan My Night</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">About</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-gold transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-gold transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-gold transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-gold transition text-2xl">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gold transition text-2xl">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gold transition text-2xl">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Tunis By Night. All rights reserved. Made with <i class="fas fa-heart text-red-500"></i> in Tunisia</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+
+<!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">Set Your Preferences</h1>
+    
+    <div class="bg-white rounded-2xl shadow-xl p-8">
+        <form method="POST">
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-3 text-lg">Budget Range (TND)</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-600 mb-2">Minimum</label>
+                        <input type="number" name="budget_min" value="{{ current_user.budget_min or 0 }}" 
+                               class="w-full px-4 py-3 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-600 mb-2">Maximum</label>
+                        <input type="number" name="budget_max" value="{% if current_user.budget_max and current_user.budget_max < 10000 %}{{ current_user.budget_max }}{% endif %}" 
+                               placeholder="Or leave empty for unlimited"
+                               class="w-full px-4 py-3 border rounded-lg">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-8">
+                <label class="block text-gray-700 font-semibold mb-3 text-lg">What are you interested in?</label>
+                <div class="space-y-3">
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="checkbox" name="preferences" value="Dinner" class="w-5 h-5 text-gold">
+                        <span class="ml-3 text-gray-700"><i class="fas fa-utensils mr-2"></i> Dinner & Restaurants</span>
+                    </label>
+                    
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="checkbox" name="preferences" value="Coffee" class="w-5 h-5 text-gold">
+                        <span class="ml-3 text-gray-700"><i class="fas fa-coffee mr-2"></i> Cafés & Lounges</span>
+                    </label>
+                    
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="checkbox" name="preferences" value="Events" class="w-5 h-5 text-gold">
+                        <span class="ml-3 text-gray-700"><i class="fas fa-calendar mr-2"></i> Cultural Events</span>
+                    </label>
+                    
+                    <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="checkbox" name="preferences" value="Mixed" class="w-5 h-5 text-gold">
+                        <span class="ml-3 text-gray-700"><i class="fas fa-random mr-2"></i> Mixed Experiences</span>
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="w-full bg-gold hover:bg-yellow-600 text-white font-bold py-3 rounded-lg transition">
+                Save Preferences
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

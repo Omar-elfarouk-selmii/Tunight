@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">My Visit History</h1>
+    
+    <div class="space-y-4">
+        {% for data in visited_data %}
+        <div class="bg-white rounded-xl shadow-lg p-6 flex items-center justify-between">
+            <div class="flex items-center flex-1">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                    <i class="fas fa-check-circle text-green-500 text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">{{ data.place.name }}</h3>
+                    <p class="text-gray-600">{{ data.place.category }} • Visited on {{ data.visited.visited_date.strftime('%B %d, %Y') }}</p>
+                    {% if data.visited.rating %}
+                    <p class="text-gold mt-1">{{ '⭐' * data.visited.rating }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{{ url_for('place_detail', place_id=data.place.id) }}" 
+               class="bg-gold hover:bg-yellow-600 text-white px-6 py-2 rounded-lg transition">
+                Revisit
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

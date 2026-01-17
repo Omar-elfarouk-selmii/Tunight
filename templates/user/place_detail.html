@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="h-64 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+            <img src="{{ place.image_url }}" alt="{{ place.name }}" class="w-full h-64 object-cover">
+
+        </div>
+
+        <div class="p-8">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">{{ place.name }}</h1>
+                    <p class="text-gray-600">{{ place.category }} • {{ place.address }}</p>
+                </div>
+                <div class="flex items-center bg-gold text-white px-4 py-2 rounded-full">
+                    <i class="fas fa-star mr-2"></i>
+                    <span class="text-xl font-bold">{{ place.google_rating }}</span>
+                </div>
+            </div>
+            
+            <p class="text-gray-700 mb-8 text-lg">{{ place.description }}</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-gray-600 text-sm mb-1">Price Level</p>
+                    <p class="font-semibold text-gray-800">{{ '$' * place.price_level }}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-gray-600 text-sm mb-1">Local Rating</p>
+                    <p class="font-semibold text-gray-800">{{ '%.1f' % place.local_rating }}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="text-gray-600 text-sm mb-1">Plan Type</p>
+                    <p class="font-semibold text-gray-800 capitalize">{{ place.plan_type }}</p>
+                </div>
+            </div>
+            
+            {% if current_user.is_authenticated %}
+            <div class="flex gap-4 mb-8">
+                <button onclick="toggleFavorite({{ place.id }})" 
+                        class="flex-1 {% if is_favorite %}bg-gold text-white{% else %}bg-gray-100 text-gray-800{% endif %} font-semibold py-3 rounded-lg transition hover:bg-gold hover:text-white">
+                    <i class="fas fa-heart mr-2"></i> {% if is_favorite %}Favorited{% else %}Add to Favorites{% endif %}
+                </button>
+                <button onclick="markVisited({{ place.id }})" 
+                        class="flex-1 {% if is_visited %}bg-green-500 text-white{% else %}bg-gray-100 text-gray-800{% endif %} font-semibold py-3 rounded-lg transition hover:bg-green-500 hover:text-white">
+                    <i class="fas fa-check mr-2"></i> {% if is_visited %}Visited{% else %}Mark as Visited{% endif %}
+                </button>
+                <a href="{{ transport_link }}" target="_blank" 
+                   class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition text-center">
+                    <i class="fas fa-car mr-2"></i> Get Directions
+                </a>
+            </div>
+            
+            <!-- Feedback Form -->
+            <div class="border-t pt-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Leave Your Feedback</h2>
+                <form method="POST" action="{{ url_for('submit_feedback', place_id=place.id) }}">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Rating</label>
+                        <select name="rating" required class="w-full px-4 py-2 border rounded-lg">
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Good</option>
+                            <option value="3">⭐⭐⭐ Average</option>
+                            <option value="2">⭐⭐ Below Average</option>
+                            <option value="1">⭐ Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Comment</label>
+                        <textarea name="comment" rows="4" class="w-full px-4 py-2 border rounded-lg"></textarea>
+                    </div>
+                    <button type="submit" class="bg-gold hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg">
+                        Submit Feedback
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+            
+            <!-- Recent Reviews -->
+            <div class="border-t mt-8 pt-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Recent Reviews</h2>
+                {% for feedback in feedbacks %}
+                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <i class="fas fa-user-circle text-gray-400 text-2xl mr-2"></i>
+                            <span class="font-semibold">User</span>
+                        </div>
+                        <div class="text-gold">{{ '⭐' * feedback.rating }}</div>
+                    </div>
+                    <p class="text-gray-700">{{ feedback.comment }}</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ feedback.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFavorite(placeId) {
+    fetch(`/toggle-favorite/${placeId}`, { method: 'POST' })
+        .then(() => location.reload());
+}
+function markVisited(placeId) {
+    fetch(`/mark-visited/${placeId}`, { method: 'POST' })
+        .then(() => location.reload());
+}
+</script>
+{% endblock %}

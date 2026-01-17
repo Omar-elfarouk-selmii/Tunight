@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">Admin Dashboard</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Total Users</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ total_users }}</p>
+                </div>
+                <i class="fas fa-users text-blue-500 text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Total Places</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ total_places }}</p>
+                </div>
+                <i class="fas fa-map-marked-alt text-green-500 text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Total Events</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ total_events }}</p>
+                </div>
+                <i class="fas fa-calendar-alt text-purple-500 text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Total Feedback</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ total_feedbacks }}</p>
+                </div>
+                <i class="fas fa-comments text-orange-500 text-4xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <a href="{{ url_for('admin_analytics') }}" class="bg-white rounded-xl shadow-lg p-8 hover-lift block">
+            <i class="fas fa-chart-line text-gold text-5xl mb-4"></i>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">View Analytics</h3>
+            <p class="text-gray-600">Detailed insights and trends</p>
+        </a>
+        
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <i class="fas fa-server text-green-500 text-5xl mb-4"></i>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">API Status</h3>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">Google Places API</span>
+                    <span class="text-green-500"><i class="fas fa-check-circle"></i> Active</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">Weather API</span>
+                    <span class="text-green-500"><i class="fas fa-check-circle"></i> Active</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">InDrive Integration</span>
+                    <span class="text-green-500"><i class="fas fa-check-circle"></i> Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

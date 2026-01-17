@@ -1,0 +1,833 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Tunis By Night API",
+    "description": "Smart Nightlife Planner for Tunisia - RESTful API Documentation",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Tunis By Night Team",
+      "email": "api@tunisbynight.tn"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api",
+      "description": "Development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Places",
+      "description": "Venues and locations management"
+    },
+    {
+      "name": "Events",
+      "description": "Cultural events and activities"
+    },
+    {
+      "name": "Plans",
+      "description": "Night plan generation and management"
+    },
+    {
+      "name": "Favorites",
+      "description": "User favorites management"
+    },
+    {
+      "name": "Feedback",
+      "description": "User reviews and ratings"
+    },
+    {
+      "name": "Analytics",
+      "description": "Statistics and trends (Admin)"
+    },
+    {
+      "name": "Weather",
+      "description": "Weather information"
+    },
+    {
+      "name": "Transport",
+      "description": "Transportation integration"
+    }
+    ,
+    {
+      "name": "AI",
+      "description": "AI chat and text messaging endpoints for testing"
+    }
+  ],
+  "paths": {
+    "/places": {
+      "get": {
+        "tags": ["Places"],
+        "summary": "Get all places",
+        "description": "Retrieve all active places with optional filtering",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by category",
+            "schema": {
+              "type": "string",
+              "enum": ["Restaurant", "Café", "Bar", "Cinema", "Theatre", "Cultural Center"]
+            }
+          },
+          {
+            "name": "min_rating",
+            "in": "query",
+            "description": "Minimum rating filter",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "price_level",
+            "in": "query",
+            "description": "Price level (1=Budget, 2=Moderate, 3=Premium)",
+            "schema": {
+              "type": "integer",
+              "enum": [1, 2, 3]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "count": {"type": "integer"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Place"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Places"],
+        "summary": "Create new place (Admin only)",
+        "description": "Add a new venue to the database",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/PlaceInput"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Place created successfully"
+          },
+          "403": {
+            "description": "Admin access required"
+          }
+        }
+      }
+    },
+    "/places/{placeId}": {
+      "get": {
+        "tags": ["Places"],
+        "summary": "Get place by ID",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {"$ref": "#/components/schemas/Place"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Place not found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Places"],
+        "summary": "Update place (Admin only)",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/PlaceInput"}
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Place updated"},
+          "403": {"description": "Admin access required"},
+          "404": {"description": "Place not found"}
+        }
+      },
+      "delete": {
+        "tags": ["Places"],
+        "summary": "Delete place (Admin only)",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Place deleted"},
+          "403": {"description": "Admin access required"},
+          "404": {"description": "Place not found"}
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Get all events",
+        "description": "Retrieve all approved events with optional filtering",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by category",
+            "schema": {
+              "type": "string",
+              "enum": ["Cinema", "Theatre", "Concert", "Exhibition"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "count": {"type": "integer"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Event"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Events"],
+        "summary": "Create new event (Admin only)",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/EventInput"}
+            }
+          }
+        },
+        "responses": {
+          "201": {"description": "Event created"},
+          "403": {"description": "Admin access required"}
+        }
+      }
+    },
+    "/events/{eventId}": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Get event by ID",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {"$ref": "#/components/schemas/Event"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Event not found"}
+        }
+      }
+    },
+    "/plans": {
+      "get": {
+        "tags": ["Plans"],
+        "summary": "Get all plans",
+        "description": "Retrieve all available night plans",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "count": {"type": "integer"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Plan"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{planId}": {
+      "get": {
+        "tags": ["Plans"],
+        "summary": "Get plan by ID",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {"$ref": "#/components/schemas/Plan"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Plan not found"}
+        }
+      }
+    },
+    "/plans/generate": {
+      "post": {
+        "tags": ["Plans"],
+        "summary": "Generate personalized plans",
+        "description": "Generate 3 personalized night plans based on budget and preferences",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "budget_min": {"type": "number"},
+                  "budget_max": {"type": "number"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plans generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "weather": {"$ref": "#/components/schemas/Weather"},
+                    "plans": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Plan"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Authentication required"}
+        }
+      }
+    },
+    "/users/favorites": {
+      "get": {
+        "tags": ["Favorites"],
+        "summary": "Get user's favorites",
+        "description": "Retrieve all favorite places for current user",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "count": {"type": "integer"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Place"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Authentication required"}
+        }
+      }
+    },
+    "/users/favorites/{placeId}": {
+      "post": {
+        "tags": ["Favorites"],
+        "summary": "Add place to favorites",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "201": {"description": "Added to favorites"},
+          "400": {"description": "Already in favorites"},
+          "401": {"description": "Authentication required"}
+        }
+      },
+      "delete": {
+        "tags": ["Favorites"],
+        "summary": "Remove place from favorites",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Removed from favorites"},
+          "401": {"description": "Authentication required"},
+          "404": {"description": "Favorite not found"}
+        }
+      }
+    },
+    "/places/{placeId}/feedback": {
+      "get": {
+        "tags": ["Feedback"],
+        "summary": "Get place feedback",
+        "description": "Retrieve all feedback for a specific place",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "count": {"type": "integer"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Feedback"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Feedback"],
+        "summary": "Submit feedback",
+        "description": "Submit rating and comment for a place",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["rating"],
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "comment": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {"description": "Feedback submitted"},
+          "401": {"description": "Authentication required"}
+        }
+      }
+    },
+    "/analytics/trending": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get trending venues (Admin only)",
+        "description": "Retrieve most saved places in the last N days",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Number of days to analyze",
+            "schema": {
+              "type": "integer",
+              "default": 7
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "place": {"$ref": "#/components/schemas/Place"},
+                          "saves_count": {"type": "integer"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {"description": "Admin access required"}
+        }
+      }
+    },
+    "/analytics/stats": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get general statistics",
+        "description": "Retrieve platform-wide statistics",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total_users": {"type": "integer"},
+                        "total_places": {"type": "integer"},
+                        "total_events": {"type": "integer"},
+                        "total_feedback": {"type": "integer"},
+                        "avg_rating": {"type": "number"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weather": {
+      "get": {
+        "tags": ["Weather"],
+        "summary": "Get current weather",
+        "description": "Get weather information for Tunis",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {"$ref": "#/components/schemas/Weather"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transport/indrive": {
+      "post": {
+        "tags": ["Transport"],
+        "summary": "Generate InDrive transport link",
+        "description": "Get transport link with coordinates",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["latitude", "longitude"],
+                "properties": {
+                  "latitude": {"type": "number"},
+                  "longitude": {"type": "number"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transport_link": {"type": "string"},
+                        "provider": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Missing coordinates"}
+        }
+      }
+    }
+    ,
+    "/ai/text": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Send a text to AI (mock)",
+        "description": "Send a short message to the mock AI endpoint for testing via Swagger UI.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message"],
+                "properties": {
+                  "message": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "reply": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Missing message"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Place": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "category": {"type": "string"},
+          "description": {"type": "string"},
+          "address": {"type": "string"},
+          "latitude": {"type": "number"},
+          "longitude": {"type": "number"},
+          "google_rating": {"type": "number"},
+          "local_rating": {"type": "number"},
+          "price_level": {"type": "integer"},
+          "plan_type": {"type": "string"},
+          "is_active": {"type": "boolean"},
+          "image_url": {"type": "string"}
+        }
+      },
+      "PlaceInput": {
+        "type": "object",
+        "required": ["name", "category"],
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"type": "string"},
+          "description": {"type": "string"},
+          "address": {"type": "string"},
+          "latitude": {"type": "number"},
+          "longitude": {"type": "number"},
+          "google_rating": {"type": "number"},
+          "price_level": {"type": "integer"},
+          "plan_type": {"type": "string"}
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "title": {"type": "string"},
+          "description": {"type": "string"},
+          "category": {"type": "string"},
+          "venue": {"$ref": "#/components/schemas/Place"},
+          "start_time": {"type": "string", "format": "date-time"},
+          "end_time": {"type": "string", "format": "date-time"},
+          "price": {"type": "number"},
+          "booking_url": {"type": "string"},
+          "is_approved": {"type": "boolean"}
+        }
+      },
+      "EventInput": {
+        "type": "object",
+        "required": ["title", "category", "start_time", "end_time"],
+        "properties": {
+          "title": {"type": "string"},
+          "description": {"type": "string"},
+          "category": {"type": "string"},
+          "venue_id": {"type": "integer"},
+          "start_time": {"type": "string", "format": "date-time"},
+          "end_time": {"type": "string", "format": "date-time"},
+          "price": {"type": "number"},
+          "booking_url": {"type": "string"}
+        }
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "title": {"type": "string"},
+          "description": {"type": "string"},
+          "plan_type": {"type": "string"},
+          "estimated_cost": {"type": "number"},
+          "places": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/Place"}
+          },
+          "weather_suitable": {"type": "string"}
+        }
+      },
+      "Feedback": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "user_id": {"type": "integer"},
+          "place_id": {"type": "integer"},
+          "rating": {"type": "integer"},
+          "comment": {"type": "string"},
+          "sentiment_score": {"type": "number"},
+          "created_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "Weather": {
+        "type": "object",
+        "properties": {
+          "condition": {"type": "string"},
+          "temperature": {"type": "integer"},
+          "suitable_for_outdoor": {"type": "boolean"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Session"
+      }
+    }
+  }
+}

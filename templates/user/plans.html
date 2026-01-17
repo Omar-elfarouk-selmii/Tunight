@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">Plan My Night</h1>
+        <p class="text-gray-600">Personalized recommendations based on your preferences</p>
+    </div>
+    
+    <!-- Weather Info -->
+    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8">
+        <div class="flex items-center">
+            <i class="fas fa-cloud-sun text-blue-500 text-2xl mr-4"></i>
+            <div>
+                <p class="font-semibold text-gray-800">Tonight's Weather</p>
+                <p class="text-gray-600">{{ weather.condition }}, {{ weather.temperature }}°C 
+                    {% if weather.suitable_for_outdoor %}(Great for outdoor activities!){% endif %}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Plans Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {% for plan_data in plans %}
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover-lift">
+            <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-6 text-white">
+                <h3 class="text-2xl font-bold mb-2">{{ plan_data.plan.title }}</h3>
+                <p class="text-blue-100">{{ plan_data.plan.description }}</p>
+            </div>
+            
+            <div class="p-6">
+                <div class="mb-4">
+                    <p class="text-sm text-gray-600 mb-2">Estimated Budget</p>
+                    <p class="text-2xl font-bold text-gold">{{ plan_data.plan.estimated_cost }} TND</p>
+                </div>
+                
+                <div class="space-y-3 mb-6">
+                    {% for place in plan_data.places %}
+                    <div class="flex items-start">
+                        <i class="fas fa-map-marker-alt text-gold mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-semibold text-gray-800">{{ place.name }}</p>
+                            <p class="text-sm text-gray-600">{{ place.category }} • ⭐ {{ place.google_rating }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="space-y-2">
+                    <form method="POST" action="{{ url_for('save_plan', plan_id=plan_data.plan.id) }}">
+                        <button type="submit" class="w-full bg-gold hover:bg-yellow-600 text-white font-semibold py-2 rounded-lg transition">
+                            <i class="fas fa-bookmark mr-2"></i> Save Plan
+                        </button>
+                    </form>
+                    <a href="{{ plan_data.transport_link }}" target="_blank" 
+                       class="block w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 rounded-lg transition text-center">
+                        <i class="fas fa-car mr-2"></i> Get Transport
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

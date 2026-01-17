@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">My Favorite Places</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for place in places %}
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-lift">
+            <div class="h-48 bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center">
+                <i class="fas fa-heart text-white text-6xl"></i>
+            </div>
+            <div class="p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">{{ place.name }}</h3>
+                <p class="text-gray-600 text-sm mb-4">{{ place.category }} • ⭐ {{ place.google_rating }}</p>
+                <a href="{{ url_for('place_detail', place_id=place.id) }}" 
+                   class="block w-full bg-gold hover:bg-yellow-600 text-white font-semibold py-2 rounded-lg text-center transition">
+                    View Details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

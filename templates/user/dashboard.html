@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">Welcome, {{ current_user.username }}!</h1>
+        <p class="text-gray-600">Your nightlife adventure starts here</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Saved Plans</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ saved_plans }}</p>
+                </div>
+                <i class="fas fa-bookmark text-gold text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Favorite Places</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ favorites }}</p>
+                </div>
+                <i class="fas fa-heart text-red-500 text-4xl"></i>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 mb-1">Places Visited</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ visited }}</p>
+                </div>
+                <i class="fas fa-check-circle text-green-500 text-4xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <a href="{{ url_for('plan_my_night') }}" class="bg-gradient-gold text-white rounded-xl shadow-lg p-8 hover-lift block">
+            <i class="fas fa-magic text-5xl mb-4"></i>
+            <h3 class="text-2xl font-bold mb-2">Plan My Night</h3>
+            <p class="text-white text-opacity-90">Get personalized recommendations for tonight</p>
+        </a>
+        
+        <a href="{{ url_for('events') }}" class="bg-gradient-blue text-white rounded-xl shadow-lg p-8 hover-lift block">
+            <i class="fas fa-calendar-alt text-5xl mb-4"></i>
+            <h3 class="text-2xl font-bold mb-2">Discover Events</h3>
+            <p class="text-white text-opacity-90">See what's happening in Tunisia tonight</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

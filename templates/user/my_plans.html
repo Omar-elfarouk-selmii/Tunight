@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">My Saved Plans</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for data in plans_data %}
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">{{ data.plan.title }}</h3>
+            <p class="text-gray-600 mb-4">{{ data.plan.description }}</p>
+            
+            <div class="bg-gold bg-opacity-10 rounded-lg p-4 mb-4">
+                <p class="text-sm text-gray-600">Estimated Budget</p>
+                <p class="text-2xl font-bold text-gold">{{ data.plan.estimated_cost }} TND</p>
+            </div>
+            
+            <div class="space-y-2">
+                {% for place in data.places %}
+                <div class="flex items-center">
+                    <i class="fas fa-map-marker-alt text-gold mr-3"></i>
+                    <span class="text-gray-700">{{ place.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-6 pt-6 border-t">
+                <p class="text-sm text-gray-500">Saved on {{ data.user_plan.saved_date.strftime('%B %d, %Y') }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

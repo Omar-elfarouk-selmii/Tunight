@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">Places to Go</h1>
+        <p class="text-gray-600">Explore top-rated venues across Tunisia</p>
+    </div>
+    
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow p-4 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm text-gray-600 mb-2">Category</label>
+                <select onchange="window.location.href='{{ url_for('places') }}?category=' + this.value + '&budget={{ selected_budget }}'" 
+                        class="w-full px-4 py-2 border rounded-lg">
+                    <option value="all" {% if selected_category == 'all' %}selected{% endif %}>All Categories</option>
+                    <option value="Restaurant" {% if selected_category == 'Restaurant' %}selected{% endif %}>Restaurants</option>
+                    <option value="Café" {% if selected_category == 'Café' %}selected{% endif %}>Cafés</option>
+                    <option value="Bar" {% if selected_category == 'Bar' %}selected{% endif %}>Bars & Lounges</option>
+                    <option value="Cinema" {% if selected_category == 'Cinema' %}selected{% endif %}>Cinema</option>
+                    <option value="Theatre" {% if selected_category == 'Theatre' %}selected{% endif %}>Theatre</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm text-gray-600 mb-2">Budget</label>
+                <select onchange="window.location.href='{{ url_for('places') }}?category={{ selected_category }}&budget=' + this.value" 
+                        class="w-full px-4 py-2 border rounded-lg">
+                    <option value="all" {% if selected_budget == 'all' %}selected{% endif %}>All Budgets</option>
+                    <option value="1" {% if selected_budget == '1' %}selected{% endif %}>$ (Budget-Friendly)</option>
+                    <option value="2" {% if selected_budget == '2' %}selected{% endif %}>$$ (Moderate)</option>
+                    <option value="3" {% if selected_budget == '3' %}selected{% endif %}>$$$ (Premium)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Places Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for place in places %}
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-lift">
+            <div class="h-48 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                <img src="{{ place.image_url }}" alt="{{ place.name }}" class="w-full h-48 object-cover">
+            </div>
+            
+            <div class="p-6">
+                <div class="flex items-start justify-between mb-3">
+                    <span class="bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full">{{ place.category }}</span>
+                    <div class="flex items-center">
+                        <span class="text-gold mr-1">⭐</span>
+                        <span class="font-semibold text-gray-800">{{ place.google_rating }}</span>
+                    </div>
+                </div>
+                
+                <h3 class="text-xl font-bold text-gray-800 mb-2">{{ place.name }}</h3>
+                <p class="text-gray-600 text-sm mb-4">{{ place.description[:100] }}...</p>
+                
+                <div class="flex items-center text-gray-700 mb-4">
+                    <i class="fas fa-map-marker-alt text-gold mr-2"></i>
+                    <span class="text-sm">{{ place.address }}</span>
+                </div>
+                
+                <div class="flex gap-2">
+                    <a href="{{ url_for('place_detail', place_id=place.id) }}" 
+                       class="flex-1 bg-gold hover:bg-yellow-600 text-white font-semibold py-2 rounded-lg transition text-center">
+                        View Details
+                    </a>
+                    {% if current_user.is_authenticated %}
+                    <button onclick="toggleFavorite({{ place.id }})" 
+                            class="px-4 py-2 border-2 border-gold rounded-lg {% if place.id in favorite_ids %}bg-gold text-white{% else %}text-gold hover:bg-gold hover:text-white{% endif %} transition">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function toggleFavorite(placeId) {
+    fetch(`/toggle-favorite/${placeId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        location.reload();
+    });
+}
+</script>
+{% endblock %}
